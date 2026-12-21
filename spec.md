@@ -41,13 +41,16 @@ assistant, weather, WhatsApp, farm economics, FPO dashboards, IoT and satellite,
 - **Expert (verified):** all of the above, plus availability, consultation requests, chat, farm context for consultations they accepted, advisories, own reviews.
 - **Admin:** verifies experts, monitors consultations, manages master data and the category-to-specialization map, handles complaints, views audit logs and analytics, configures limits. Later split into verifier and support roles (proposed).
 - **Data access rule:** an expert sees a farmer's farm and Farm Health Record only for farms linked to a consultation they accepted, and only after the farmer's sharing consent is recorded.
+- **Two roles, one number:** a mobile number can be registered as a Farmer, an Expert or both. Each sign-in acts in one role at a time and gets only that role's permissions. Admin is never combined with them.
+- **No dealing with yourself:** an expert cannot request, book, pay for or review a consultation with themselves through their own farmer account. The server enforces this by comparing the user behind both sides, and leaves the expert out of their own search results and suggestions.
+- **Suspension is per role:** suspending an expert stops only their expert access and visibility; their farmer account keeps working. Blocking the whole account is a separate action.
 
 ## 3. Functional requirements
 
 ### 3.1 Authentication and onboarding
 
 - Login with mobile number and OTP. Proposed: OTP valid 5 minutes, maximum 5 attempts, resend after 30 seconds, rate limits per number and per device.
-- First launch: language selection (English or Hindi), login, then role choice (Farmer or Expert) at first registration. A role is fixed per account (proposed).
+- First launch: language selection (English or Hindi), login, then role choice (Farmer or Expert) at first registration. One mobile number can hold both roles (section 2); not implemented yet, the API still allows one role per account.
 - Farmer registration, mandatory: name, mobile, language, state, district, taluka, village. Optional: email, farming experience, main crops, farm size. Further detail is collected progressively.
 - Sessions: short-lived access token plus refresh token, per-device sessions, logout from all devices.
 - Consent screens, stored with timestamp and policy version, for: location, camera, notifications, sharing data with experts, and the assisted expert-type suggestion.
@@ -152,7 +155,7 @@ days (proposed).
 
 After completion the farmer rates 1 to 5 on expert knowledge, response time, communication,
 usefulness of advice and overall experience, with optional text. One review per completed
-consultation, only by the farmer who took part. Admins can hide abusive reviews with a reason.
+consultation, only by the farmer who took part, and never by the expert under their own farmer account (section 2). Admins can hide abusive reviews with a reason.
 Abnormal patterns are flagged.
 
 ### 3.13 Farm Health Record
@@ -286,7 +289,7 @@ and audit logging for that module.
 8. A follow-up is scheduled, the farmer is notified and can respond, and 'Worse' offers escalation.
 9. A farmer can rate the expert once per completed consultation.
 10. An admin can monitor consultations, manage master data, handle complaints and view audit logs.
-11. Access controls hold: users cannot read others' data, and unverified experts cannot receive consultations.
+11. Access controls hold: users cannot read others' data, unverified experts cannot receive consultations, and nobody can consult or review themselves.
 12. The English and Hindi UI works on test devices, and the main flows are tested on low-end Android and throttled networks.
 13. Production is deployed on AWS with backups and monitoring, and source code, API documentation and deployment notes are handed over.
 
