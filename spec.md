@@ -50,15 +50,16 @@ assistant, weather, WhatsApp, farm economics, FPO dashboards, IoT and satellite,
 ### 3.1 Authentication and onboarding
 
 - Login with mobile number and OTP. Proposed: OTP valid 5 minutes, maximum 5 attempts, resend after 30 seconds, rate limits per number and per device.
-- First launch: language selection (English or Hindi), login, then role choice (Farmer or Expert) at first registration. One mobile number can hold both roles (section 2); not implemented yet, the API still allows one role per account.
-- Farmer registration, mandatory: name, mobile, language, state, district, taluka, village. Optional: email, farming experience, main crops, farm size. Further detail is collected progressively.
+- First launch: language selection (English, Hindi or Marathi), then login. The login screen asks for the role (Farmer or Expert) together with the mobile number, and opens that role's home.
+- One mobile number can hold both roles (section 2). The first login in a role leads to that role's registration screen; nothing is saved for the role until registration is completed, so a wrong choice does no harm. To use the other role, log out and choose it at login.
+- Farmer registration, mandatory: name, mobile, language, state, district, taluka, village. Optional: email, farming experience. Main crops and farm size come from the farms and crops the farmer adds, not from registration. Further detail is collected progressively.
 - Sessions: short-lived access token plus refresh token, per-device sessions, logout from all devices.
 - Consent screens, stored with timestamp and policy version, for: location, camera, notifications, sharing data with experts, and the assisted expert-type suggestion.
 
 *Implemented in M0:* access token 15 minutes, refresh token 30 days and rotated on every use (a
 reused old token revokes the session, with a 60-second grace for retries on poor networks), at most
 5 OTP requests per number and 10 per device per hour, fixed-code test numbers for staging and Play
-Store review. Admin accounts cannot be self-assigned.
+Store review. Admin accounts cannot be self-assigned, and an admin's number cannot sign in with an OTP.
 
 ### 3.2 Farms
 
@@ -213,7 +214,7 @@ Conventions: bearer JWT, role guards on every route, ownership checks, cursor pa
 format (RFC 9457 problem details with a stable `code`), idempotency keys on create calls, strict OTP
 rate limits, presigned URLs for uploads and downloads.
 
-- **Auth:** POST /auth/otp/request, /auth/otp/verify, /auth/refresh, /auth/logout; GET and PATCH /me; POST /me/role (one-time role choice); PUT /me/farmer-profile
+- **Auth:** POST /auth/otp/request, /auth/otp/verify, /auth/refresh, /auth/logout; GET and PATCH /me; `role` in /auth/otp/verify sets the role of the session; POST /me/role (one-time role choice, for older app versions only); PUT /me/farmer-profile
 - **Consents:** GET and POST /consents
 - **Farms and crops:** CRUD /farms; GET /farms/{id}/record; CRUD /farms/{id}/cycles; POST /cycles/{id}/activities
 - **Uploads:** POST /uploads/presign
