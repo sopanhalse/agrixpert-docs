@@ -21,13 +21,14 @@ Farmer → Farm → Crop → Problem → Expert → Consultation (chat) → Advi
 ### Decisions already made
 
 - One mobile app with two roles, Farmer and Expert (the login decides the experience), plus a separate web admin portal.
+- The same app also runs in a browser (Expo web export), for testing, demos and experts who prefer a keyboard. The Android app stays the main product. Browsers have no encrypted token storage, so the web version allows no third-party scripts, and it opens to real users only after SMS login works.
 - Chat-only consultations. No audio or video in v1.
 - No payments in v1. A nullable fee field stays in the data model but is unused.
 - Languages: English and Hindi, built with i18n so Marathi and others can be added as translation files.
 - AI in v1 is only a rule-based suggestion of the expert category. No LLM.
 - Expert verification: the expert uploads documents and an admin approves or rejects.
 - Pilot scope is general (no fixed districts). Seed crops come from the RFP list.
-- Hosting on AWS, Mumbai region (ap-south-1).
+- Hosting on AWS, Mumbai region (ap-south-1). The low-cost test environment runs on Google Cloud, also in Mumbai (asia-south1): Cloud Run, Cloud SQL and Cloud Storage.
 
 ### Out of scope for v1
 
