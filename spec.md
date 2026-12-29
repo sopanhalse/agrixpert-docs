@@ -90,6 +90,7 @@ Drafts autosave, and uploads are resumable and retried on poor networks.
 
 - An admin-managed table maps (problem category, optional crop) to one or more specializations. Example: Disease + Cotton maps to Plant pathologist.
 - Fallback is General agronomist.
+- No suggestion is made for a farmer who has not given the expert-type suggestion consent (section 3.1).
 - The UI labels it 'Suggested expert type (preliminary, not advice)'. The farmer can change it.
 - No model calls. It sits behind one service function so an LLM can replace it later.
 
@@ -194,7 +195,7 @@ numbers in E.164, soft delete where recovery matters. See `docs/er-diagram.md` i
 - **Farmers and farms:** farmers (user_id, name, state, district, taluka, village, experience, email), farms (farmer_id, farm_code, name, area, unit, soil_type, irrigation_type, water_source, tenure), farm_locations (address fields, optional lat/lng), soil_reports (file, date, notes).
 - **Crops:** crops and crop_varieties (master data), crop_cycles (farm_id, crop_id, variety, area, sowing date, expected harvest, seed source, irrigation method, stage, previous crop, status, yield, cost, revenue), crop_activities (cycle_id, type, date, notes, media).
 - **Experts:** experts (user_id, profile fields, verification_status, average rating, consultation count), expert_qualifications, expert_specializations (specialization, optional crop), expert_documents (type, file key, status, reviewed_by, reviewed_at, note), expert_availability (status, weekday, from, to).
-- **Problems:** problems (farm_id, cycle_id, category_id, description, answers JSON, suggested_specialization_id), problem_media (type, file key).
+- **Problems:** problems (reported_by, farm_id, cycle_id, crop_id, category_id, description, answers JSON, suggested_specialization_id nullable), problem_media (type, media_id), problem_questions and problem_category_questions (question and option labels per language).
 - **Consultations:** consultations (problem_id, farmer_id, expert_id, status, requested_at, accepted_at, completed_at, expires_at, fee_amount nullable, context_snapshot JSON), consultation_messages (sender_id, type, body, media key, delivered_at, read_at).
 - **Advisories:** advisories (consultation_id, farm_id, crop, stage, problem, assessment, severity, actions, application_details, precautions, follow_up_date, escalation_condition, status, version, supersedes_id, issued_at), follow_ups (advisory_id, due_date, status, farmer_response, note, media, responded_at).
 - **Reviews:** reviews (consultation_id unique, farmer_id, expert_id, five ratings, text, status).
@@ -219,7 +220,7 @@ rate limits, presigned URLs for uploads and downloads.
 - **Consents:** GET and POST /consents
 - **Farms and crops:** CRUD /farms; GET /farms/{id}/record; CRUD /farms/{id}/cycles; POST /cycles/{id}/activities
 - **Uploads:** POST /uploads/presign
-- **Problems:** POST /problems; GET /problems/{id}; GET /problems/{id}/suggested-type
+- **Problems:** GET /problem-categories (categories with their questions); POST /problems; GET /problems?cycleId= (own reports); GET /problems/{id}; GET /problems/{id}/suggested-type
 - **Experts:** GET /experts/me; PUT /experts/me/profile; POST and DELETE /experts/me/documents; POST /experts/me/submit; GET /specializations; PUT /experts/availability (M3); GET /experts (verified only; search and filters); GET /experts/{id}
 - **Consultations:** POST /consultations; POST /consultations/{id}/accept, /decline, /cancel, /complete; GET /consultations; GET and POST /consultations/{id}/messages. STOMP destination `/topic/consultations/{id}` with events message:new, message:read, consultation:status
 - **Advisories:** POST /consultations/{id}/advisories; POST /advisories/{id}/issue and /amend; GET /advisories/{id}
